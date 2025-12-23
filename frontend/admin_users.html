@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Staff - Grand Hotel</title>
+    <!-- Google Fonts: Manrope -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;display=swap" rel="stylesheet" />
+    <!-- Material Symbols -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Config -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface-dark": "#1a2632",
+                        "border-dark": "#233648",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #101922;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #233648;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #324d67;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white h-screen flex overflow-hidden selection:bg-primary selection:text-white">
+
+    <!-- Left Navigation Sidebar -->
+    <aside
+        class="w-64 flex-shrink-0 flex flex-col border-r border-slate-200 dark:border-border-dark bg-white dark:bg-background-dark h-full transition-all duration-300">
+        <div class="p-6 flex items-center gap-3">
+            <div class="bg-primary/20 p-2 rounded-lg">
+                <span class="material-symbols-outlined text-primary text-3xl">domain</span>
+            </div>
+            <div class="flex flex-col">
+                <h1 class="text-base font-bold leading-none tracking-tight">Grand Hotel</h1>
+                <p class="text-slate-500 dark:text-[#92adc9] text-xs font-normal mt-1">Management Panel</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 flex flex-col gap-2 px-4 py-4 overflow-y-auto">
+            <!-- Dashboard -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin.html">
+                <span class="material-symbols-outlined">dashboard</span>
+                <p class="text-sm font-medium">Dashboard</p>
+            </a>
+            <!-- Reservations -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_reservations.html">
+                <span class="material-symbols-outlined">calendar_month</span>
+                <p class="text-sm font-medium">Reservations</p>
+            </a>
+            <!-- Rooms -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_rooms.html">
+                <span class="material-symbols-outlined">bed</span>
+                <p class="text-sm font-medium">Rooms</p>
+            </a>
+            <!-- Staff -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_users.html">
+                <span class="material-symbols-outlined">badge</span>
+                <p class="text-sm font-medium">Staff</p>
+            </a>
+            <!-- Tasks -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_tasks.html">
+                <span class="material-symbols-outlined">assignment</span>
+                <p class="text-sm font-medium">Tasks</p>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-200 dark:border-border-dark">
+            <div class="flex items-center gap-3">
+                <div class="bg-center bg-no-repeat bg-cover rounded-full h-10 w-10 border-2 border-primary"
+                    style='background-image: url("https://ui-avatars.com/api/?name=Admin&background=random");'></div>
+                <div class="flex flex-col">
+                    <p class="text-slate-900 dark:text-white text-sm font-bold" id="navUsername">Loading...</p>
+                    <p class="text-slate-500 dark:text-[#92adc9] text-xs" id="navRole">...</p>
+                </div>
+                <button id="logoutBtn" class="ml-auto text-slate-400 hover:text-primary transition-colors"
+                    title="Logout">
+                    <span class="material-symbols-outlined text-xl">logout</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative scroll-smooth p-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-4">
+                <a href="/admin.html"
+                    class="p-2 rounded-lg bg-white dark:bg-surface-dark border border-slate-200 dark:border-border-dark text-slate-500 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Staff Management</h1>
+                    <p class="text-slate-500 dark:text-[#92adc9] text-sm">Add and manage hotel personnel</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add/Edit Staff Form -->
+        <div
+            class="bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark shadow-sm p-6 mb-8">
+            <h3 id="formTitle" class="text-slate-900 dark:text-white text-lg font-bold mb-4">Add New Staff</h3>
+            <form id="addStaffForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                <input type="hidden" name="id" id="editId">
+                <div>
+                    <label
+                        class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">Username</label>
+                    <input type="text" name="username" placeholder="jdoe" required
+                        class="w-full bg-slate-50 dark:bg-background-dark border border-slate-200 dark:border-border-dark rounded-lg px-4 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">Password</label>
+                    <input type="password" name="password" placeholder="*****" required
+                        class="w-full bg-slate-50 dark:bg-background-dark border border-slate-200 dark:border-border-dark rounded-lg px-4 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">Hourly Wage
+                        ($)</label>
+                    <input type="number" step="0.01" name="wage" placeholder="15.00" required
+                        class="w-full bg-slate-50 dark:bg-background-dark border border-slate-200 dark:border-border-dark rounded-lg px-4 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit"
+                        class="flex-1 bg-primary hover:bg-blue-600 text-white font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-sm">save</span> Save
+                    </button>
+                    <button type="button" id="cancelEditBtn" style="display:none;"
+                        class="px-4 bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-border-dark text-slate-500 hover:text-slate-700 dark:hover:text-white rounded-lg transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Staff List -->
+        <div
+            class="bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark shadow-sm flex flex-col">
+            <div class="p-6 pb-2 flex justify-between items-center">
+                <h3 class="text-slate-900 dark:text-white text-lg font-bold">All Staff</h3>
+            </div>
+            <div class="flex-1 overflow-auto p-2">
+                <table class="w-full text-left text-sm" id="usersTable">
+                    <thead class="text-xs text-slate-400 uppercase font-medium bg-slate-50 dark:bg-surface-dark/50">
+                        <tr>
+                            <th class="px-4 py-3 rounded-l-lg">ID</th>
+                            <th class="px-4 py-3">Username</th>
+                            <th class="px-4 py-3">Role</th>
+                            <th class="px-4 py-3">Hourly Wage</th>
+                            <th class="px-4 py-3 text-right rounded-r-lg">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-border-dark">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        async function init() {
+            const user = await checkSession();
+            if (!user.loggedIn || (user.role !== 'admin' && user.role !== 'super_admin')) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Update Sidebar User Info
+            document.getElementById('navUsername').textContent = user.username;
+            document.getElementById('navRole').textContent = user.role;
+
+            // Logout Handler
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                await apiFetch('/auth/logout', { method: 'POST' });
+                window.location.href = '/login.html';
+            });
+
+            loadUsers();
+        }
+
+        async function loadUsers() {
+            const tbody = document.querySelector('#usersTable tbody');
+            try {
+                const users = await apiFetch('/auth/users');
+                tbody.innerHTML = users.map(u => `
+            <tr class="hover:bg-slate-50 dark:hover:bg-background-dark/50 transition-colors">
+                <td class="px-4 py-3 font-medium text-slate-900 dark:text-white">#${u.id}</td>
+                <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${u.username}</td>
+                <td class="px-4 py-3">
+                    <span class="px-2 py-1 rounded text-[10px] font-bold ${u.role === 'admin' ? 'bg-purple-100 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400'} uppercase">${u.role}</span>
+                </td>
+                <td class="px-4 py-3 text-slate-500 dark:text-slate-400">$${u.wage || 0}</td>
+                <td class="px-4 py-3 text-right flex justify-end gap-2">
+                    <button onclick='editUser(${JSON.stringify(u)})' class="px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-500 hover:bg-blue-500 hover:text-white transition-all text-xs font-bold">Edit</button>
+                    ${u.role !== 'super_admin' ? `<button onclick="deleteUser(${u.id})" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-all text-xs font-bold">Delete</button>` : ''}
+                </td>
+            </tr>
+        `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Are you sure?')) return;
+            await apiFetch(`/auth/users/${id}`, { method: 'DELETE' });
+            loadUsers();
+        }
+
+        window.editUser = function (user) {
+            document.getElementById('formTitle').textContent = 'Edit Staff';
+            document.querySelector('button[type="submit"]').innerHTML = '<span class="material-symbols-outlined text-sm">save</span> Update';
+
+            const form = document.getElementById('addStaffForm');
+            form.id.value = user.id;
+            form.username.value = user.username;
+            form.password.placeholder = "(Leave blank to keep current)";
+            form.password.required = false;
+            form.wage.value = user.wage;
+
+            document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        }
+
+        document.getElementById('cancelEditBtn').addEventListener('click', () => {
+            resetForm();
+        });
+
+        function resetForm() {
+            const form = document.getElementById('addStaffForm');
+            form.reset();
+            form.id.value = '';
+            form.password.placeholder = "*****";
+            form.password.required = true;
+            document.getElementById('formTitle').textContent = 'Add New Staff';
+            document.querySelector('button[type="submit"]').innerHTML = '<span class="material-symbols-outlined text-sm">add</span> Add Staff';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+
+        document.getElementById('addStaffForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const id = data.id;
+
+            try {
+                if (id) {
+                    // Edit
+                    if (!data.password) delete data.password;
+                    await apiFetch(`/auth/users/${id}`, {
+                        method: 'PUT',
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    // Add
+                    await apiFetch('/auth/staff', {
+                        method: 'POST',
+                        body: JSON.stringify(data)
+                    });
+                }
+                resetForm();
+                loadUsers();
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        init();
+    </script>
+</body>
+
+</html>

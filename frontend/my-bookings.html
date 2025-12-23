@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - LuxeStay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="/" style="font-size: 1.5rem; font-weight: 700; color: white;">LuxeStay</a>
+                <div class="nav-links"> <!-- Populated by JS --> </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" id="mainContent" style="display: none;">
+        <h1>My Reservations</h1>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Manage your stays and check-in online.</p>
+
+        <div id="bookingList" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            Loading...
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        async function init() {
+            const user = await checkSession();
+            if (!user.loggedIn) {
+                window.location.href = '/login.html';
+                return;
+            }
+            document.getElementById('mainContent').style.display = 'block';
+            updateNav(user);
+            loadBookings();
+        }
+
+        async function loadBookings() {
+            const container = document.getElementById('bookingList');
+            try {
+                const bookings = await apiFetch('/bookings');
+                if (bookings.length === 0) {
+                    container.innerHTML = '<div>You have no upcoming reservations. <a href="/">Book a room</a></div>';
+                    return;
+                }
+
+                container.innerHTML = bookings.map(b => {
+                    const today = new Date().toISOString().split('T')[0];
+                    const canCheckIn = !b.isCheckedIn && b.start_date <= today && b.end_date >= today;
+                    const canCheckOut = b.isCheckedIn && !b.isCheckedOut;
+                    const isPast = b.end_date < today && !b.isCheckedIn; // Simplified logic for 'past'
+
+                    let actionBtn = '';
+                    if (canCheckIn) {
+                        actionBtn = `<button onclick="doCheckIn(${b.id})" class="btn" style="background: var(--success)">Check In</button>`;
+                    } else if (canCheckOut) {
+                        actionBtn = `<button onclick="doCheckOut(${b.id})" class="btn" style="background: var(--primary)">Check Out</button>`;
+                    } else if (b.isCheckedOut) {
+                        actionBtn = `<span style="color: var(--text-muted)">Completed</span>`;
+                    } else if (isPast) {
+                        actionBtn = `<span style="color: var(--danger)">No Show</span>`;
+                    } else {
+                        actionBtn = `<span style="color: var(--text-muted)">Upcoming</span>`;
+                    }
+
+                    return `
+                        <div class="glass-panel" style="padding: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="margin-bottom: 0.5rem;">${b.room_name} <span class="room-type" style="font-size: 0.8rem; margin-left: 0.5rem;">${b.paymentStatus}</span></h3>
+                                <div style="color: var(--text-muted); font-size: 0.9rem;">
+                                    ${b.start_date} <span style="margin: 0 0.5rem;">&rarr;</span> ${b.end_date}
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                ${actionBtn}
+                                ${!b.isCheckedIn && !b.isCheckedOut ? `<button onclick="cancelBooking(${b.id})" class="btn btn-danger" style="font-size: 0.8rem; padding: 0.5rem;">Cancel</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                container.innerHTML = 'Error loading bookings.';
+            }
+        }
+
+        async function doCheckIn(id) {
+            try {
+                await apiFetch(`/bookings/${id}/checkin`, { method: 'POST' });
+                loadBookings();
+            } catch (err) { alert(err.message); }
+        }
+
+        async function doCheckOut(id) {
+            if (!confirm('Are you sure you want to check out? This will finalize your bill.')) return;
+            try {
+                await apiFetch(`/bookings/${id}/checkout`, { method: 'POST' });
+                loadBookings();
+            } catch (err) { alert(err.message); }
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm('Cancel reservation?')) return;
+            try {
+                await apiFetch(`/bookings/${id}`, { method: 'DELETE' });
+                loadBookings();
+            } catch (err) { alert(err.message); }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

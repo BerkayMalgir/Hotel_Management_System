@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - LuxeStay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container" style="max-width: 400px; margin-top: 10vh;">
+        <div class="glass-panel" style="padding: 2rem;">
+            <h2 id="formTitle" style="text-align: center; margin-bottom: 2rem;">Welcome Back</h2>
+
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Login</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+                <span id="toggleText">Don't have an account?</span>
+                <a href="#" id="toggleAuth">Register</a>
+            </p>
+
+            <div id="errorMsg" style="color: var(--danger); text-align: center; margin-top: 1rem; font-size: 0.9rem;">
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const form = document.getElementById('authForm');
+        const toggleBtn = document.getElementById('toggleAuth');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = form.querySelector('button');
+        const errorMsg = document.getElementById('errorMsg');
+
+        let isLogin = true;
+
+        toggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            isLogin = !isLogin;
+            formTitle.textContent = isLogin ? 'Welcome Back' : 'Create Account';
+            submitBtn.textContent = isLogin ? 'Login' : 'Register';
+            document.getElementById('toggleText').textContent = isLogin ? "Don't have an account?" : "Already have an account?";
+            toggleBtn.textContent = isLogin ? 'Register' : 'Login';
+            errorMsg.textContent = '';
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMsg.textContent = '';
+
+            const username = form.username.value;
+            const password = form.password.value;
+            const endpoint = isLogin ? '/auth/login' : '/auth/register';
+
+            try {
+                const res = await apiFetch(endpoint, {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (isLogin) {
+                    if (res.role === 'admin' || res.role === 'super_admin') {
+                        window.location.href = '/admin.html';
+                    } else if (res.role === 'staff') {
+                        window.location.href = '/staff.html';
+                    } else {
+                        window.location.href = '/index.html';
+                    }
+                } else {
+                    // Auto login after register or ask to login? Simple: ask to login
+                    isLogin = true;
+                    toggleBtn.click(); // Switch back to login view
+                    errorMsg.style.color = 'var(--success)';
+                    errorMsg.textContent = 'Account created! Please login.';
+                }
+            } catch (err) {
+                errorMsg.style.color = 'var(--danger)';
+                errorMsg.textContent = err.message;
+            }
+        });
+    </script>
+</body>
+
+</html>

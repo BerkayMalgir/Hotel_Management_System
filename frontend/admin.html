@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Hotel Management Dashboard</title>
+    <!-- Google Fonts: Manrope -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;display=swap" rel="stylesheet" />
+    <!-- Material Symbols -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Config -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface-dark": "#1a2632",
+                        "border-dark": "#233648",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #101922;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #233648;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #324d67;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white h-screen flex overflow-hidden selection:bg-primary selection:text-white">
+
+    <!-- Left Navigation Sidebar -->
+    <aside
+        class="w-64 flex-shrink-0 flex flex-col border-r border-slate-200 dark:border-border-dark bg-white dark:bg-background-dark h-full transition-all duration-300">
+        <div class="p-6 flex items-center gap-3">
+            <div class="bg-primary/20 p-2 rounded-lg">
+                <span class="material-symbols-outlined text-primary text-3xl">domain</span>
+            </div>
+            <div class="flex flex-col">
+                <h1 class="text-base font-bold leading-none tracking-tight">Grand Hotel</h1>
+                <p class="text-slate-500 dark:text-[#92adc9] text-xs font-normal mt-1">Management Panel</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 flex flex-col gap-2 px-4 py-4 overflow-y-auto">
+            <!-- Dashboard -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg bg-primary text-white group transition-colors"
+                href="/admin.html">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+                <p class="text-sm font-medium">Dashboard</p>
+            </a>
+            <!-- Reservations -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_reservations.html">
+                <span class="material-symbols-outlined">calendar_month</span>
+                <p class="text-sm font-medium">Reservations</p>
+            </a>
+            <!-- Rooms -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_rooms.html">
+                <span class="material-symbols-outlined">bed</span>
+                <p class="text-sm font-medium">Rooms</p>
+            </a>
+            <!-- Staff -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_users.html">
+                <span class="material-symbols-outlined">badge</span>
+                <p class="text-sm font-medium">Staff</p>
+            </a>
+            <!-- Tasks -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_tasks.html">
+                <span class="material-symbols-outlined">assignment</span>
+                <p class="text-sm font-medium">Tasks</p>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-200 dark:border-border-dark">
+            <div class="flex items-center gap-3">
+                <div class="bg-center bg-no-repeat bg-cover rounded-full h-10 w-10 border-2 border-primary"
+                    style='background-image: url("https://ui-avatars.com/api/?name=Admin&background=random");'></div>
+                <div class="flex flex-col">
+                    <p class="text-slate-900 dark:text-white text-sm font-bold" id="navUsername">Loading...</p>
+                    <p class="text-slate-500 dark:text-[#92adc9] text-xs" id="navRole">...</p>
+                </div>
+                <button id="logoutBtn" class="ml-auto text-slate-400 hover:text-primary transition-colors"
+                    title="Logout">
+                    <span class="material-symbols-outlined text-xl">logout</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative scroll-smooth">
+        <!-- Header Image & Welcome -->
+        <div class="p-6 pb-2">
+            <div class="w-full relative rounded-xl overflow-hidden min-h-[180px] flex items-end bg-[#111a22] shadow-lg"
+                style='background-image: linear-gradient(0deg, rgba(16, 25, 34, 0.9) 0%, rgba(16, 25, 34, 0.4) 100%), url("https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=2940&auto=format&fit=crop"); background-size: cover; background-position: center;'>
+                <div class="p-8 w-full flex justify-between items-end">
+                    <div>
+                        <h2 class="text-white text-3xl font-bold mb-1" id="welcomeMsg">Welcome</h2>
+                        <p class="text-slate-300 text-sm opacity-90">Here is the summary of the hotel status today.</p>
+                    </div>
+                    <div class="hidden sm:block">
+                        <span
+                            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-500/20 text-green-400 border border-green-500/30 backdrop-blur-sm">
+                            <span class="w-2 h-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>
+                            System Online
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="px-6 py-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Stat Card 1 -->
+                <div
+                    class="bg-white dark:bg-surface-dark rounded-xl p-5 border border-slate-200 dark:border-border-dark shadow-sm hover:border-primary/50 transition-colors cursor-pointer group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-blue-100 dark:bg-primary/20 rounded-lg text-primary">
+                            <span class="material-symbols-outlined">meeting_room</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 dark:text-[#92adc9] text-sm font-medium">Room Occupancy</p>
+                    <p class="text-slate-900 dark:text-white text-2xl font-bold mt-1 group-hover:text-primary transition-colors"
+                        id="statOccupancy">...</p>
+                    <div class="w-full bg-slate-100 dark:bg-border-dark h-1.5 rounded-full mt-3 overflow-hidden">
+                        <div id="barOccupancy" class="bg-primary h-full rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Stat Card 2 -->
+                <div
+                    class="bg-white dark:bg-surface-dark rounded-xl p-5 border border-slate-200 dark:border-border-dark shadow-sm hover:border-primary/50 transition-colors cursor-pointer group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div
+                            class="p-2 bg-amber-100 dark:bg-amber-500/20 rounded-lg text-amber-600 dark:text-amber-400">
+                            <span class="material-symbols-outlined">attach_money</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 dark:text-[#92adc9] text-sm font-medium">Est. Revenue</p>
+                    <p class="text-slate-900 dark:text-white text-2xl font-bold mt-1 group-hover:text-amber-500 transition-colors"
+                        id="statRevenue">...</p>
+                </div>
+
+                <!-- Stat Card 3 -->
+                <div
+                    class="bg-white dark:bg-surface-dark rounded-xl p-5 border border-slate-200 dark:border-border-dark shadow-sm hover:border-primary/50 transition-colors cursor-pointer group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div
+                            class="p-2 bg-purple-100 dark:bg-purple-500/20 rounded-lg text-purple-600 dark:text-purple-400">
+                            <span class="material-symbols-outlined">luggage</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 dark:text-[#92adc9] text-sm font-medium">Total Rooms</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <p class="text-slate-900 dark:text-white text-2xl font-bold group-hover:text-purple-500 transition-colors"
+                            id="statTotalRooms">...</p>
+                    </div>
+                </div>
+
+                <!-- Stat Card 4 -->
+                <div
+                    class="bg-white dark:bg-surface-dark rounded-xl p-5 border border-slate-200 dark:border-border-dark shadow-sm hover:border-primary/50 transition-colors cursor-pointer group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-rose-100 dark:bg-rose-500/20 rounded-lg text-rose-600 dark:text-rose-400">
+                            <span class="material-symbols-outlined">assignment_late</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 dark:text-[#92adc9] text-sm font-medium">Pending Tasks</p>
+                    <p class="text-slate-900 dark:text-white text-2xl font-bold mt-1 group-hover:text-rose-500 transition-colors"
+                        id="statAttention">...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-6 py-2 flex flex-col lg:flex-row gap-6">
+            <!-- Quick Table Section -->
+            <div
+                class="flex-1 bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark shadow-sm flex flex-col">
+                <div class="p-6 pb-2 flex justify-between items-center">
+                    <h3 class="text-slate-900 dark:text-white text-lg font-bold">Room Status</h3>
+                    <button onclick="window.location.href='/admin_rooms.html'"
+                        class="text-primary text-sm font-medium hover:underline">View All</button>
+                </div>
+                <div class="flex-1 overflow-auto p-2">
+                    <table class="w-full text-left text-sm">
+                        <thead class="text-xs text-slate-400 uppercase font-medium">
+                            <tr>
+                                <th class="px-4 py-3">ID</th>
+                                <th class="px-4 py-3">Room</th>
+                                <th class="px-4 py-3">Type</th>
+                                <th class="px-4 py-3">Price</th>
+                                <th class="px-4 py-3 text-right">Status</th>
+                                <th class="px-4 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-border-dark" id="quickRoomsTable">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right Sidebar (Actions + Notifications) -->
+            <div class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-6">
+                <!-- Quick Actions -->
+                <div
+                    class="bg-white dark:bg-surface-dark rounded-xl p-6 border border-slate-200 dark:border-border-dark shadow-sm">
+                    <h3 class="text-slate-900 dark:text-white text-base font-bold mb-4">Quick Actions</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button
+                            class="flex flex-col items-center justify-center p-3 rounded-xl bg-primary hover:bg-blue-600 text-white transition-all shadow-lg shadow-primary/20"
+                            onclick="window.location.href='/admin_rooms.html'">
+                            <span class="material-symbols-outlined mb-1">add_circle</span>
+                            <span class="text-xs font-semibold">Manage Rooms</span>
+                        </button>
+                        <button
+                            class="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-100 dark:bg-surface-dark hover:bg-slate-200 dark:hover:bg-border-dark text-slate-700 dark:text-white transition-all border border-slate-200 dark:border-border-dark"
+                            onclick="window.location.href='/admin_users.html'">
+                            <span class="material-symbols-outlined mb-1">person_add</span>
+                            <span class="text-xs font-semibold">Manage Staff</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notifications -->
+                <div
+                    class="bg-white dark:bg-surface-dark rounded-xl p-6 border border-slate-200 dark:border-border-dark shadow-sm flex-1 overflow-auto">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-slate-900 dark:text-white text-base font-bold">Notifications</h3>
+                        <span id="notifBadge"
+                            class="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">3</span>
+                    </div>
+                    <div id="notificationsList" class="flex flex-col gap-4 relative">
+                        <!-- Timeline Line -->
+                        <div class="absolute left-[19px] top-2 bottom-2 w-0.5 bg-slate-200 dark:bg-border-dark z-0">
+                        </div>
+
+                        <!-- Notification Item 1 -->
+                        <div class="flex gap-3 relative z-10">
+                            <div
+                                class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0 border-4 border-white dark:border-background-dark">
+                                <span class="material-symbols-outlined text-emerald-500 text-sm">check_circle</span>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-800 dark:text-slate-200 font-medium">Room 201 Cleaned</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Housekeeping • 5m ago</p>
+                            </div>
+                        </div>
+
+                        <!-- Notification Item 2 -->
+                        <div class="flex gap-3 relative z-10">
+                            <div
+                                class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0 border-4 border-white dark:border-background-dark">
+                                <span class="material-symbols-outlined text-blue-500 text-sm">person_add</span>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-800 dark:text-slate-200 font-medium">New Booking
+                                    #1024</p>
+                                <p class="text-xs text-slate-400 mt-0.5">System • 15m ago</p>
+                            </div>
+                        </div>
+
+                        <!-- Notification Item 3 -->
+                        <div class="flex gap-3 relative z-10">
+                            <div
+                                class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center flex-shrink-0 border-4 border-white dark:border-background-dark">
+                                <span class="material-symbols-outlined text-rose-500 text-sm">warning</span>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-800 dark:text-slate-200 font-medium">Maintenance Alert
+                                    (105)
+                                </p>
+                                <p class="text-xs text-slate-400 mt-0.5">Tech Services • 1h ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        async function init() {
+            const user = await checkSession();
+            if (!user.loggedIn || (user.role !== 'admin' && user.role !== 'super_admin')) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Update Sidebar User Info
+            document.getElementById('navUsername').textContent = user.username;
+            document.getElementById('navRole').textContent = user.role;
+            document.getElementById('welcomeMsg').textContent = `Welcome, ${user.username}`;
+
+            // Logout Handler
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                await apiFetch('/auth/logout', { method: 'POST' });
+                window.location.href = '/login.html';
+            });
+
+            loadDashboardData();
+        }
+
+        async function loadDashboardData() {
+            try {
+                const rooms = await apiFetch('/rooms');
+
+                // Occupancy
+                const total = rooms.length;
+                const occupied = rooms.filter(r => r.occupancyStatus === 'OCCUPIED').length;
+                const percentage = total > 0 ? Math.round((occupied / total) * 100) : 0;
+
+                document.getElementById('statOccupancy').textContent = `%${percentage}`;
+                document.getElementById('barOccupancy').style.width = `${percentage}%`;
+                document.getElementById('statTotalRooms').textContent = total;
+
+                // Attention
+                const dirty = rooms.filter(r => r.cleaningStatus === 'NEEDS_CLEANING').length;
+                const broken = rooms.filter(r => r.maintenanceStatus === 'OUT_OF_ORDER').length;
+                document.getElementById('statAttention').textContent = dirty + broken;
+
+                // Revenue Estimate (Simple calc for demo: Sum of prices of occupied rooms)
+                // Ideally we'd fetch actual bookings/payments.
+                const revenue = rooms
+                    .filter(r => r.occupancyStatus === 'OCCUPIED')
+                    .reduce((acc, r) => acc + r.price, 0);
+                document.getElementById('statRevenue').textContent = '$' + revenue.toFixed(2);
+
+
+                // Populate Table (First 5 rooms)
+                const tbody = document.getElementById('quickRoomsTable');
+                tbody.innerHTML = rooms.slice(0, 5).map(r => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-background-dark/50 transition-colors">
+                    <td class="px-4 py-3 font-medium text-slate-900 dark:text-white">${r.name}</td>
+                    <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${r.type}</td>
+                    <td class="px-4 py-3 text-slate-500 dark:text-slate-400">$${r.price}</td>
+                    <td class="px-4 py-3 text-right">
+                        <span class="px-2 py-1 rounded text-[10px] font-bold ${getStringColor(r.occupancyStatus)}">${r.occupancyStatus}</span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="window.location.href='/admin_rooms.html'" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-border-dark text-slate-500 hover:text-primary transition-colors text-xs font-bold">Manage</button>
+                    </td>
+                </tr>
+            `).join('');
+
+                // Populate Notifications (Real Pending Tasks)
+                const notificationsContainer = document.getElementById('notificationsList');
+
+                // Keep the timeline line
+                let notifHTML = '<div class="absolute left-[19px] top-2 bottom-2 w-0.5 bg-slate-200 dark:bg-border-dark z-0"></div>';
+
+                const dirtyRooms = rooms.filter(r => r.cleaningStatus === 'NEEDS_CLEANING');
+                const brokenRooms = rooms.filter(r => r.maintenanceStatus === 'OUT_OF_ORDER');
+                const tasks = [
+                    ...dirtyRooms.map(r => ({ type: 'cleaning', room: r.name, msg: `${r.name} needs cleaning`, time: 'Now' })),
+                    ...brokenRooms.map(r => ({ type: 'maintenance', room: r.name, msg: `${r.name} out of order`, time: 'Action Required' }))
+                ];
+
+                if (tasks.length === 0) {
+                    notifHTML += `
+                        <div class="flex gap-3 relative z-10 items-center">
+                            <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center flex-shrink-0 border-4 border-white dark:border-background-dark">
+                                <span class="material-symbols-outlined text-slate-400 text-sm">check</span>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-800 dark:text-slate-200 font-medium">All caught up!</p>
+                                <p class="text-xs text-slate-400 mt-0.5">No pending tasks.</p>
+                            </div>
+                        </div>
+                     `;
+                } else {
+                    tasks.forEach(t => {
+                        let colorClass = t.type === 'cleaning' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-500' : 'bg-rose-100 dark:bg-rose-900/30 text-rose-500';
+                        let icon = t.type === 'cleaning' ? 'cleaning_services' : 'build';
+
+                        notifHTML += `
+                        <div class="flex gap-3 relative z-10">
+                            <div class="w-10 h-10 rounded-full ${colorClass} flex items-center justify-center flex-shrink-0 border-4 border-white dark:border-background-dark">
+                                <span class="material-symbols-outlined text-sm">${icon}</span>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-800 dark:text-slate-200 font-medium">${t.msg}</p>
+                                <p class="text-xs text-slate-400 mt-0.5">${t.time}</p>
+                            </div>
+                        </div>
+                        `;
+                    });
+                }
+
+                // Update badge count
+                const badge = document.getElementById('notifBadge');
+                if (badge) badge.textContent = tasks.length;
+                notificationsContainer.innerHTML = notifHTML;
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function getStringColor(status) {
+            if (status === 'OCCUPIED') return 'bg-rose-100 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400';
+            if (status === 'AVAILABLE') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400';
+            return 'bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400';
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

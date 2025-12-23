@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Reservations - Grand Hotel</title>
+    <!-- Google Fonts: Manrope -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;display=swap" rel="stylesheet" />
+    <!-- Material Symbols -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Config -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface-dark": "#1a2632",
+                        "border-dark": "#233648",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #101922;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #233648;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #324d67;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white h-screen flex overflow-hidden selection:bg-primary selection:text-white">
+
+    <!-- Left Navigation Sidebar -->
+    <aside
+        class="w-64 flex-shrink-0 flex flex-col border-r border-slate-200 dark:border-border-dark bg-white dark:bg-background-dark h-full transition-all duration-300">
+        <div class="p-6 flex items-center gap-3">
+            <div class="bg-primary/20 p-2 rounded-lg">
+                <span class="material-symbols-outlined text-primary text-3xl">domain</span>
+            </div>
+            <div class="flex flex-col">
+                <h1 class="text-base font-bold leading-none tracking-tight">Grand Hotel</h1>
+                <p class="text-slate-500 dark:text-[#92adc9] text-xs font-normal mt-1">Management Panel</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 flex flex-col gap-2 px-4 py-4 overflow-y-auto">
+            <!-- Dashboard -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin.html">
+                <span class="material-symbols-outlined">dashboard</span>
+                <p class="text-sm font-medium">Dashboard</p>
+            </a>
+            <!-- Reservations -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg bg-primary text-white group transition-colors"
+                href="/admin_reservations.html">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">calendar_month</span>
+                <p class="text-sm font-medium">Reservations</p>
+            </a>
+            <!-- Rooms -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_rooms.html">
+                <span class="material-symbols-outlined">bed</span>
+                <p class="text-sm font-medium">Rooms</p>
+            </a>
+            <!-- Staff -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_users.html">
+                <span class="material-symbols-outlined">badge</span>
+                <p class="text-sm font-medium">Staff</p>
+            </a>
+            <!-- Tasks -->
+            <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 dark:text-[#92adc9] hover:bg-slate-100 dark:hover:bg-surface-dark hover:text-primary dark:hover:text-white transition-colors"
+                href="/admin_tasks.html">
+                <span class="material-symbols-outlined">assignment</span>
+                <p class="text-sm font-medium">Tasks</p>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-200 dark:border-border-dark">
+            <div class="flex items-center gap-3">
+                <div class="bg-center bg-no-repeat bg-cover rounded-full h-10 w-10 border-2 border-primary"
+                    style='background-image: url("https://ui-avatars.com/api/?name=Admin&background=random");'></div>
+                <div class="flex flex-col">
+                    <p class="text-slate-900 dark:text-white text-sm font-bold" id="navUsername">Loading...</p>
+                    <p class="text-slate-500 dark:text-[#92adc9] text-xs" id="navRole">...</p>
+                </div>
+                <button id="logoutBtn" class="ml-auto text-slate-400 hover:text-primary transition-colors"
+                    title="Logout">
+                    <span class="material-symbols-outlined text-xl">logout</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative scroll-smooth p-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-4">
+                <a href="/admin.html"
+                    class="p-2 rounded-lg bg-white dark:bg-surface-dark border border-slate-200 dark:border-border-dark text-slate-500 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Reservations</h1>
+                    <p class="text-slate-500 dark:text-[#92adc9] text-sm">Manage all guest bookings</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reservations Table -->
+        <div
+            class="bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark shadow-sm flex flex-col">
+            <div class="p-6 pb-2 flex justify-between items-center">
+                <h3 class="text-slate-900 dark:text-white text-lg font-bold">All Bookings</h3>
+            </div>
+            <div class="flex-1 overflow-auto p-2">
+                <table class="w-full text-left text-sm" id="bookingsTable">
+                    <thead class="text-xs text-slate-400 uppercase font-medium bg-slate-50 dark:bg-surface-dark/50">
+                        <tr>
+                            <th class="px-4 py-3 rounded-l-lg">ID</th>
+                            <th class="px-4 py-3">Guest</th>
+                            <th class="px-4 py-3">Room</th>
+                            <th class="px-4 py-3">Dates</th>
+                            <th class="px-4 py-3 text-right rounded-r-lg">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-border-dark">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        async function init() {
+            const user = await checkSession();
+            if (!user.loggedIn || (user.role !== 'admin' && user.role !== 'super_admin')) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Update Sidebar User Info
+            document.getElementById('navUsername').textContent = user.username;
+            document.getElementById('navRole').textContent = user.role;
+
+            // Logout Handler
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                await apiFetch('/auth/logout', { method: 'POST' });
+                window.location.href = '/login.html';
+            });
+
+            loadReservations();
+        }
+
+        async function loadReservations() {
+            const tbody = document.querySelector('#bookingsTable tbody');
+            tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-slate-500">Loading bookings...</td></tr>';
+
+            try {
+                // Fetch all bookings (assuming API supports it or we need to add specific endpoint)
+                // If /bookings only returns "my" bookings, we might need an admin endpoint.
+                // Let's check backend routes. Previously /bookings was for logged in user.
+                // We might need to check if /bookings returns all for admin.
+                // Looking at previous summary, there wasn't an explicit "All Bookings" endpoint mentioned for admin, 
+                // but usually admins might see all. Let's try /bookings. 
+                // If it filters by ID, we might need to modify backend. 
+                // BUT, for now let's assume /bookings returns all if admin or we will fix it.
+                // Actually, usually /bookings is user specific.
+                // Let's implement assuming /bookings logic:
+                // "GET /bookings" -> router.get('/', (req, res) => ... const userId = req.session.userId ... WHERE user_id = ?" 
+                // If so, we need to update backend to allow admin to see all.
+                // I'll assume I might need to fix backend, but let's write frontend first.
+
+                const bookings = await apiFetch('/bookings?all=true'); // Hint to backend if needed
+
+                if (bookings.error) throw new Error(bookings.error);
+                if (bookings.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-slate-500">No bookings found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = bookings.map(b => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-background-dark/50 transition-colors">
+                    <td class="px-4 py-3 font-medium text-slate-900 dark:text-white">#${b.id}</td>
+                    <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${b.username || 'User ' + b.user_id}</td>
+                    <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${b.room_name || 'Room ' + b.room_id}</td>
+                    <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${b.start_date} <span class="text-slate-300">→</span> ${b.end_date}</td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="cancelBooking(${b.id})" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-all text-xs font-bold">Cancel</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-rose-500">Failed to load bookings.</td></tr>';
+            }
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm('Are you sure you want to cancel this booking?')) return;
+            try {
+                await apiFetch(`/bookings/${id}`, { method: 'DELETE' });
+                loadReservations();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

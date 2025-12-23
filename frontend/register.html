@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - LuxeStay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container" style="max-width: 400px; margin-top: 10vh;">
+        <div class="glass-panel" style="padding: 2rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Create Account</h2>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Register</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+                Already have an account? <a href="/login.html">Login</a>
+            </p>
+            <div id="errorMsg" style="text-align: center; margin-top: 1rem;"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const errorMsg = document.getElementById('errorMsg');
+
+            try {
+                await apiFetch('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+                errorMsg.style.color = 'var(--success)';
+                errorMsg.textContent = 'Account created! Redirecting...';
+                setTimeout(() => window.location.href = '/login.html', 1500);
+            } catch (err) {
+                errorMsg.style.color = 'var(--danger)';
+                errorMsg.textContent = err.message;
+            }
+        });
+    </script>
+</body>
+
+</html>

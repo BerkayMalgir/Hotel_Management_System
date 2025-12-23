@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Tracking - LuxeStay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .clock-container {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        #clock {
+            font-size: 4rem;
+            font-weight: 700;
+            font-family: monospace;
+            color: #fff;
+        }
+
+        #date {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .action-btn {
+            padding: 2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        .btn-green {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-yellow {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-blue {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-red {
+            background: #ef4444;
+            color: white;
+        }
+
+        .status-indicator {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <nav style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 2rem;">
+                    <a href="/" style="font-size: 1.5rem; font-weight: 700; color: white;">LuxeStay Staff</a>
+                    <div class="nav-links">
+                        <a href="/staff.html" style="color: var(--text-heading); margin-right: 1rem;">Room
+                            Operations</a>
+                        <span style="color: white; border-bottom: 2px solid white;">Time Tracking</span>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="max-width: 800px;">
+        <div class="clock-container">
+            <div id="date">Loading...</div>
+            <div id="clock">00:00:00</div>
+            <div class="status-indicator">
+                Current Status: <span id="currentStatus">...</span>
+            </div>
+        </div>
+
+        <div class="actions-grid">
+            <button id="btnClockIn" class="action-btn btn-green" onclick="performAction('clock_in')">
+                <span>☀️</span>
+                Clock In
+            </button>
+            <button id="btnClockOut" class="action-btn btn-red" onclick="performAction('clock_out')">
+                <span>🏠</span>
+                Clock Out
+            </button>
+            <button id="btnBreakStart" class="action-btn btn-yellow" onclick="performAction('break_start')">
+                <span>☕</span>
+                Start Break
+            </button>
+            <button id="btnBreakEnd" class="action-btn btn-blue" onclick="performAction('break_end')">
+                <span>▶️</span>
+                End Break
+            </button>
+        </div>
+
+        <div id="msg" style="text-align: center; margin-top: 1rem; height: 1.2rem;"></div>
+
+        <div class="glass-panel" style="margin-top: 3rem; padding: 1.5rem;">
+            <h3>Daily Summary</h3>
+            <div style="display: flex; justify-content: space-between; margin-top: 1rem;">
+                <div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">Clock In</div>
+                    <div id="summaryIn" style="font-size: 1.2rem; font-weight: 600;">--:--</div>
+                </div>
+                <div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">Clock Out</div>
+                    <div id="summaryOut" style="font-size: 1.2rem; font-weight: 600;">--:--</div>
+                </div>
+                <div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">Est. Earnings</div>
+                    <div id="summaryEarnings" style="font-size: 1.2rem; font-weight: 600;">$0.00</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        async function init() {
+            const user = await checkSession();
+            if (!user.loggedIn || (user.role !== 'staff' && user.role !== 'super_admin' && user.role !== 'admin')) {
+                window.location.href = '/login.html';
+                return;
+            }
+            updateNav(user);
+
+            // Re-inject Custom Tabs
+            const nav = document.querySelector('.nav-links');
+            if (nav) {
+                const tabs = `
+                    <a href="/staff.html" style="color: rgba(255,255,255,0.7); margin-right: 1rem; text-decoration:none;">Room Operations</a>
+                    <span style="color: white; border-bottom: 2px solid white; margin-right: 1rem; cursor:default;">Time Tracking</span>
+                    <a href="/staff_tasks.html" style="color: rgba(255,255,255,0.7); margin-right: 2rem; text-decoration:none;">My Tasks</a>
+                `;
+                nav.innerHTML = tabs + nav.innerHTML;
+
+                // Re-attach Logout Listener (lost during innerHTML update)
+                const logoutBtn = document.getElementById('logoutBtn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', async (e) => {
+                        e.preventDefault();
+                        await apiFetch('/auth/logout', { method: 'POST' });
+                        window.location.href = '/login.html';
+                    });
+                }
+            }
+
+            // Note: updateNav already adds the Logout link and handler logic, but we forced a re-attach above.
+
+            startClock();
+            loadStatus();
+        }
+
+        function startClock() {
+            const update = () => {
+                const now = new Date();
+                document.getElementById('clock').innerText = now.toLocaleTimeString('en-US');
+                document.getElementById('date').innerText = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            };
+            update();
+            setInterval(update, 1000);
+        }
+
+        async function loadStatus() {
+            try {
+                const data = await apiFetch('/attendance/status');
+                updateUI(data);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function updateUI(data) {
+            const statusEl = document.getElementById('currentStatus');
+            const btns = {
+                in: document.getElementById('btnClockIn'),
+                out: document.getElementById('btnClockOut'),
+                bStart: document.getElementById('btnBreakStart'),
+                bEnd: document.getElementById('btnBreakEnd')
+            };
+
+            // Reset disabled
+            Object.values(btns).forEach(b => b.disabled = true);
+
+            const status = data.status || 'ABSENT';
+
+            // Map status
+            const statusMap = {
+                'ABSENT': 'Not Clocked In',
+                'WORKING': 'Working',
+                'ON_BREAK': 'On Break',
+                'COMPLETED': 'Shift Completed'
+            };
+
+            statusEl.innerText = statusMap[status] || status;
+            statusEl.className = '';
+            if (status === 'WORKING') statusEl.style.color = '#10b981';
+            else if (status === 'ON_BREAK') statusEl.style.color = '#f59e0b';
+            else if (status === 'COMPLETED') statusEl.style.color = '#3b82f6';
+
+            // Button Logic
+            if (status === 'ABSENT') {
+                btns.in.disabled = false;
+            } else if (status === 'WORKING') {
+                btns.out.disabled = false;
+                btns.bStart.disabled = false;
+            } else if (status === 'ON_BREAK') {
+                btns.bEnd.disabled = false;
+            } else if (status === 'COMPLETED') {
+                // Done for the day
+            }
+
+            // Update Summary
+            if (data.clock_in) document.getElementById('summaryIn').innerText = new Date(data.clock_in).toLocaleTimeString('en-US');
+            if (data.clock_out) document.getElementById('summaryOut').innerText = new Date(data.clock_out).toLocaleTimeString('en-US');
+            if (data.earnings) document.getElementById('summaryEarnings').innerText = '$' + data.earnings.toFixed(2);
+        }
+
+        async function performAction(action) {
+            const msg = document.getElementById('msg');
+            msg.innerText = 'Processing...';
+            msg.style.color = 'var(--text-muted)';
+
+            try {
+                const res = await apiFetch('/attendance/action', {
+                    method: 'POST',
+                    body: JSON.stringify({ action })
+                });
+                msg.innerText = 'Success: ' + getActionName(action);
+                msg.style.color = 'var(--success)';
+                loadStatus(); // Refresh UI
+            } catch (err) {
+                msg.innerText = err.message;
+                msg.style.color = 'var(--danger)';
+            }
+        }
+
+        function getActionName(a) {
+            if (a === 'clock_in') return 'Clocked In';
+            if (a === 'clock_out') return 'Clocked Out';
+            if (a === 'break_start') return 'Break Started';
+            if (a === 'break_end') return 'Break Ended';
+            return '';
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
